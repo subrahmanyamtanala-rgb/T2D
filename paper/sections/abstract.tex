@@ -1,5 +1,5 @@
 \begin{abstract}
-\noindent\textbf{Background:} Machine-learning models for type~2 diabetes risk prediction often report optimistic performance because preprocessing or feature selection is fitted before validation.
+\noindent\textbf{Background and objective:} Machine-learning models for type~2 diabetes risk prediction often report optimistic performance because preprocessing or feature selection is fitted before validation. We assessed whether combining recursive feature elimination with a stacking ensemble improves prediction over simpler models when every data-dependent step is validated.
 
 \noindent\textbf{Methods:} A leakage-controlled pipeline combined median imputation, derived features, recursive feature elimination with cross-validation (RFECV) and an eight-learner stacking ensemble, with every step re-fitted inside each validation split. On the PIMA Indians Diabetes dataset (768 women, 268 with diabetes), 11 learners with prespecified hyperparameters were compared with and without RFECV using 5$\times$10-fold repeated cross-validation with corrected confidence intervals and Holm-adjusted tests, plus a 154-patient hold-out set with DeLong tests. Calibration, thresholds, decision curves and SHAP attributions were also assessed. The framework was replicated in 1815 NHANES 2013--2014 adults with an HbA1c-defined outcome.
 

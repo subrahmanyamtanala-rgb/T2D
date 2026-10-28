@@ -1,4 +1,4 @@
-%% Manuscript for submission to Biomedical Signal Processing and Control (Elsevier).
+%% Manuscript for submission to Computer Methods and Programs in Biomedicine (Elsevier).
 %% The target journal and ORCID are set in journal.tex.
 %% Build: latexmk -pdf manuscript.tex   (or ./build.sh, which also builds figures, highlights and cover letter)
 \documentclass[preprint,12pt,authoryear=false]{elsarticle}
@@ -25,7 +25,7 @@
 % Expandable input for generated table bodies that begin with \multicolumn.
 \makeatletter\newcommand{\tableinput}[1]{\@@input #1 }\makeatother
 %% Target journal and author identifiers shared by every submission document.
-\providecommand{\targetjournal}{Biomedical Signal Processing and Control}
+\providecommand{\targetjournal}{Computer Methods and Programs in Biomedicine}
 \providecommand{\authororcid}{0009-0003-7760-0522}
 
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
@@ -56,7 +56,7 @@
             country={India}}
 
 \begin{abstract}
-\noindent\textbf{Background:} Machine-learning models for type~2 diabetes risk prediction often report optimistic performance because preprocessing or feature selection is fitted before validation.
+\noindent\textbf{Background and objective:} Machine-learning models for type~2 diabetes risk prediction often report optimistic performance because preprocessing or feature selection is fitted before validation. We assessed whether combining recursive feature elimination with a stacking ensemble improves prediction over simpler models when every data-dependent step is validated.
 
 \noindent\textbf{Methods:} A leakage-controlled pipeline combined median imputation, derived features, recursive feature elimination with cross-validation (RFECV) and an eight-learner stacking ensemble, with every step re-fitted inside each validation split. On the PIMA Indians Diabetes dataset (768 women, 268 with diabetes), 11 learners with prespecified hyperparameters were compared with and without RFECV using 5$\times$10-fold repeated cross-validation with corrected confidence intervals and Holm-adjusted tests, plus a 154-patient hold-out set with DeLong tests. Calibration, thresholds, decision curves and SHAP attributions were also assessed. The framework was replicated in 1815 NHANES 2013--2014 adults with an HbA1c-defined outcome.
 
