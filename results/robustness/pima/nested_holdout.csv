@@ -1,0 +1,2 @@
+auc_fully_nested,auc_standard,auc_diff,delong_p,n_features,features,max_abs_proba_diff
+0.8203703703703703,0.8218518518518518,-0.001481481481481417,0.5324064660005725,15,Pregnancies Glucose BloodPressure SkinThickness Insulin BMI DiabetesPedigreeFunction Age Glucose_BMI Glucose_Age HOMA_IR_surrogate Insulin_Glucose_Ratio BMI_Age IGT_2h Pedigree_Age,0.06986492393545796

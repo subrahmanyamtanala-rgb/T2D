@@ -62,7 +62,12 @@ None of them changes the central conclusion. Section, table and figure numbers b
 
 To test whether this matters, we implemented a \emph{fully nested} variant (\texttt{NestedStackingRFECV} in \texttt{t2d/models.py}) in which all four steps are refitted on the internal training rows of every stacking fold, and compared it with the primary pipeline on the same outer folds.
 
-%NESTED-RESPONSE%
+\begin{itemize}[nosep]
+  \item \textbf{PIMA, 5$\times$10-fold cross-validation:} ROC-AUC 0.845 (95\% CI 0.811--0.879) for the fully nested pipeline against 0.843 for the primary pipeline on the same folds; paired difference $+0.002$ (corrected resampled $t$-test $p = 0.49$); fold-level differences from $-0.012$ to $+0.022$; Brier score 0.164 against 0.165.
+  \item \textbf{PIMA hold-out:} ROC-AUC 0.820 against 0.822 (DeLong $p = 0.53$); predicted probabilities differed by at most 0.07.
+  %NESTED-NHANES-RESPONSE%
+\end{itemize}
+The nesting of feature selection within the stack therefore did not make the reported results optimistic. We kept the primary pipeline for all reported comparisons, because it is the configuration that was prespecified, and report the fully nested variant as a robustness analysis.
 
 \changes Algorithm~1 and the paragraph ``Nesting of feature selection within the stack'' (M Section~3.5); Robustness analyses (M Sections~3.11 and 4.8, Table~11); Supplementary Section~S1 updated.
 
