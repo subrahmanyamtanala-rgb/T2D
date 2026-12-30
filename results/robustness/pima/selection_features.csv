@@ -1,0 +1,11 @@
+repeat,fold,selector,feature
+1,1,rfecv_1se,Glucose
+1,1,rfecv_1se,BMI
+1,1,rfecv_1se,Glucose_BMI
+1,1,rfecv_1se,Glucose_Age
+1,1,rfecv_1se,HOMA_IR_surrogate
+1,1,rfecv_1se,BMI_Age
+1,1,rfecv_1se,Pedigree_Age
+1,1,stability_selection,Glucose
+1,1,stability_selection,Glucose_BMI
+1,1,stability_selection,BMI_Age
