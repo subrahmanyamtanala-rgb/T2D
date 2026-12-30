@@ -83,7 +83,12 @@ The nesting of feature selection within the stack therefore did not make the rep
 
 \response We ran the suggested ablation, removing 2-h glucose together with \texttt{Glucose\_BMI}, \texttt{Glucose\_Age}, \texttt{HOMA\_IR\_surrogate}, \texttt{Insulin\_Glucose\_Ratio} and \texttt{IGT\_2h} (10 candidates remained in PIMA, 7 in NHANES), and re-evaluated logistic regression, stacking and stacking + RFECV with the 5$\times$10-fold design.
 
-%ABLATION-RESPONSE%
+\begin{itemize}[nosep]
+  \item \textbf{PIMA:} cross-validated ROC-AUC fell from 0.842 to 0.769 (95\% CI 0.728--0.810) for logistic regression and from 0.843 to 0.777 (0.733--0.820) for stacking + RFECV (paired differences $-0.073$ and $-0.066$, both $p < 0.001$); the Brier score rose from about 0.165 to 0.195. About seven ROC-AUC points therefore depend on the glycaemic measurement that is closely tied to the outcome definition. BMI, age, insulin and the pedigree function carried the remaining signal.
+  \item \textbf{NHANES:} whose HbA1c outcome is not defined by glucose, the loss was about half as large ($-0.034$ and $-0.035$).
+  \item \textbf{Comparison of learners:} without glucose, stacking + RFECV and logistic regression again did not differ ($+0.008$, $p = 0.47$ in PIMA; $-0.003$, $p = 0.45$ in NHANES). The central null result therefore does not depend on the diagnostic predictor.
+\end{itemize}
+The Discussion now explains this influence explicitly.
 
 We also tightened the terminology throughout. A new ``Terminology'' paragraph (M Section~3.1) defines \emph{classification} (used for the PIMA models, whose outcome is neither future nor independent of the predictors), \emph{replication} (re-running the framework on NHANES) and \emph{external validation} (applying a fitted model unchanged to new patients, which was not done). The phrase ``risk stratification'' has been replaced by ``classification of a glucose-defined outcome among people who already have OGTT measurements'', and the text states that the models do not predict future diabetes and are not a screening tool.
 
