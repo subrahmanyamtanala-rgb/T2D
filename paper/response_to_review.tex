@@ -99,7 +99,13 @@ We also tightened the terminology throughout. A new ``Terminology'' paragraph (M
 
 \response All four suggestions were implemented.
 
-%STABILITY-RESPONSE%
+\begin{itemize}[nosep]
+  \item \textbf{Quantitative stability.} We report the chance-corrected Nogueira index over the 50 outer folds (with its range over the five repeats) and the mean pairwise Jaccard similarity (Table~S6). The common RF-ranked RFECV was only moderately stable: 0.41 in PIMA (0.29--0.50) and 0.29 in NHANES. LR-ranked RFECV reached 0.44 and 0.62.
+  \item \textbf{Redundancy.} Six engineered features have $|\rho| \geq 0.8$ with one of their inputs, for example \texttt{Pedigree\_Age} with the pedigree function (0.89) and \texttt{BMI\_Age} with age (0.86) (Table~S7). Different folds can therefore keep interchangeable versions of the same information, which explains the low stability without any change in discrimination.
+  \item \textbf{One-standard-error rule.} It halved the subset (PIMA 6.0 features, range 3--8; NHANES 4.1) and roughly doubled stability (Nogueira 0.80 and 0.69), with no loss of discrimination: logistic regression 0.841 and 0.787, stack 0.843 and 0.783 (differences from logistic regression on all features $\leq 0.003$, $p \geq 0.39$).
+  \item \textbf{Stability selection} (randomised L1 logistic regression on 100 half-samples, threshold 0.6). It kept three or four features with high stability (0.72 and 0.99). It matched the full set in NHANES (0.790) and lost about 0.01 in PIMA (0.831, $p = 0.13$).
+\end{itemize}
+The Discussion now recommends the 1-SE rule when a compact, reproducible input set is needed.
 
 \changes M Sections~3.11, 4.2 and 4.8, Table~11; new Supplementary Section~S10 (Tables~S6 and S7).
 
