@@ -1,0 +1,117 @@
+%% Point-by-point response to the expert validation report (pre-submission review).
+%% Build: latexmk -pdf response_to_review.tex
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{booktabs,tabularx,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\definecolor{revq}{HTML}{52514E}
+\newcommand{\comment}[1]{\par\noindent{\color{revq}\textit{#1}}\par}
+\newcommand{\response}{\par\noindent\textbf{Response.}\ }
+\newcommand{\changes}{\par\noindent\textbf{Changes.}\ }
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\title{Response to the expert validation report\\[3pt]\large ``Leakage-controlled evaluation of stacking and recursive feature elimination for diabetes outcome prediction on the PIMA dataset''}
+\author{Subrahmanyam Tanala}
+\date{}
+
+\begin{document}
+\maketitle
+
+We thank the reviewer for a careful and constructive report. Every point has been addressed. Five new analyses were run for this revision, all with the same development sets, outer folds and corrected statistics as the main comparison, so each result is paired fold by fold with the original one:
+
+\begin{enumerate}[nosep]
+  \item a \emph{fully nested} stacking + RFECV pipeline, in which imputation, feature engineering, scaling and RFECV are refitted inside every internal stacking fold (Issue~2);
+  \item decision curves and calibration after \emph{logistic recalibration} fitted on development out-of-fold predictions (Issue~1);
+  \item a \emph{glucose ablation} removing glucose and every glucose-derived feature (Issue~4);
+  \item \emph{feature-selection stability} (Nogueira index) with two alternative selectors, the \emph{one-standard-error rule} and \emph{stability selection}, and a redundancy analysis of the engineered features (Issue~5);
+  \item \emph{survey-weighted} NHANES ROC-AUC (additional issues).
+\end{enumerate}
+
+None of them changes the central conclusion. Section, table and figure numbers below refer to the revised manuscript (M) and supplement (S).
+
+%RESPONSE-SUMMARY%
+
+\section*{Major issues}
+
+\subsection*{Issue 1 --- Decision-curve analysis and calibration consistency}
+\comment{The decision-curve analysis is conducted using the original model probabilities. Poor calibration can distort the clinical interpretation of net benefit. Include a calibration-corrected decision-curve analysis, compare the original and recalibrated models, clarify how the threshold is interpreted after recalibration, and report whether the positive net benefit persists.}
+
+\response We agree; this is an important point. Net benefit weighs false positives by $p_t/(1-p_t)$ and so assumes that a predicted probability of $p_t$ is a risk of $p_t$. With the systematically overestimated, class-weighted probabilities this does not hold. We therefore fitted a logistic recalibration model, $\operatorname{logit}\tilde p = \alpha + \beta \operatorname{logit}\hat p$, on the development-set out-of-fold predictions (one mean prediction per patient) and applied it unchanged to the hold-out predictions, so that no hold-out outcome was used. For stacking + RFECV in PIMA, $\alpha = -0.616$ and $\beta = 1.031$.
+
+\begin{itemize}[nosep]
+  \item \textbf{Calibration.} The hold-out calibration intercept fell from $-0.624$ to $-0.015$ (NHANES: $-0.796$ to $+0.021$) and the Brier score from 0.177 to 0.169 (NHANES: 0.190 to 0.170). ROC-AUC is unchanged, because recalibration is monotone.
+  \item \textbf{Net benefit persists.} After recalibration the stack had higher net benefit than treating all or no patients over an unbroken range of thresholds from 0.05 to 0.66 (before: 0.09 to 0.62); in NHANES from 0.06 to 0.80 (before: 0.12 to 0.53). At thresholds of 0.10--0.30, recalibration changed net benefit by at most 0.025 in either cohort.
+  \item \textbf{Threshold interpretation.} The main effect of recalibration is on the meaning of the threshold. A nominal threshold of 0.5 on the uncorrected scale corresponds to a calibrated risk of $\operatorname{expit}(-0.616) = 0.35$, the outcome prevalence, so it does not represent the 1:1 harm ratio its value suggests. After recalibration, a threshold $p_t$ can be read as an absolute risk; for example, $p_t = 0.2$ means accepting four unnecessary confirmatory tests per case detected.
+  \item Logistic regression behaved in the same way, and the two models again had nearly identical net benefit up to a threshold of about 0.30.
+\end{itemize}
+
+\changes New Methods paragraph ``Decision curves after recalibration'' (M Section~3.8); new results paragraph and Table~7 (calibration and net benefit before and after recalibration, both cohorts); Fig.~6 now has two panels, (a) original and (b) recalibrated probabilities; the Discussion now states that recalibration should precede any threshold choice based on decision curves.
+
+\subsection*{Issue 2 --- Stacking validation structure}
+\comment{Provide a detailed schematic or pseudocode showing the outer loop, the inner RFECV loop, the internal stacking out-of-fold loop, meta-learner training, final base-model refitting and hold-out prediction. If any internal stacking validation predictions use feature selection or preprocessing fitted using their own held-out samples, that would introduce leakage and require correction.}
+
+\response We added Algorithm~1 to the Methods, which gives the exact order of fitting for one outer training part. It confirms the reviewer's suspicion in a specific and limited sense, and we state this openly in the revised manuscript. In the primary pipeline, imputation, scaling and RFECV are fitted once on the whole outer training part, and the stack's internal 5-fold out-of-fold predictions are then computed on the selected features. The internal held-out rows were therefore used to fit the imputer, the scaler and RFECV before their meta-features were predicted. No outer validation fold and no hold-out patient enters any step, so the reported outer estimates remain unbiased estimates of the performance of the whole procedure; the possible optimism concerns only the meta-learner's training inputs.
+
+To test whether this matters, we implemented a \emph{fully nested} variant (\texttt{NestedStackingRFECV} in \texttt{t2d/models.py}) in which all four steps are refitted on the internal training rows of every stacking fold, and compared it with the primary pipeline on the same outer folds.
+
+%NESTED-RESPONSE%
+
+\changes Algorithm~1 and the paragraph ``Nesting of feature selection within the stack'' (M Section~3.5); Robustness analyses (M Sections~3.11 and 4.8, Table~11); Supplementary Section~S1 updated.
+
+\subsection*{Issue 3 --- Limited novelty}
+\comment{Strengthen the contribution statement by distinguishing algorithmic novelty, evaluation methodology, calibration findings, replication evidence and clinical applicability. Position the paper as a methodological benchmarking study.}
+
+\response We agree with this characterisation and have adopted it. The Introduction now contains an explicit positioning paragraph: the \emph{algorithmic} novelty is limited (RFE-type selection has been combined with stacking before, and no new learner is proposed); the contribution lies in the \emph{evaluation} (a fully specified, leakage-controlled design with an explicit nesting check, uncertainty-aware comparisons, the calibration and decision-analytic findings, robustness analyses and a replication in a population-based cohort); and \emph{clinical} applicability of the PIMA models is explicitly not claimed. The list of contributions now includes the robustness analyses and states that the NHANES analysis is a replication of the framework, not an external validation of a model.
+
+\changes Introduction, contribution paragraph and list (M Section~1).
+
+\subsection*{Issue 4 --- Diagnostic information leakage by design in PIMA}
+\comment{Clearly distinguish classification of a historical diabetes outcome from prospective risk prediction; avoid implying screening capability; explain the influence of diagnostic glucose on the ROC-AUC; consider an ablation excluding glucose and glucose-derived features.}
+
+\response We ran the suggested ablation, removing 2-h glucose together with \texttt{Glucose\_BMI}, \texttt{Glucose\_Age}, \texttt{HOMA\_IR\_surrogate}, \texttt{Insulin\_Glucose\_Ratio} and \texttt{IGT\_2h} (10 candidates remained in PIMA, 7 in NHANES), and re-evaluated logistic regression, stacking and stacking + RFECV with the 5$\times$10-fold design.
+
+%ABLATION-RESPONSE%
+
+We also tightened the terminology throughout. A new ``Terminology'' paragraph (M Section~3.1) defines \emph{classification} (used for the PIMA models, whose outcome is neither future nor independent of the predictors), \emph{replication} (re-running the framework on NHANES) and \emph{external validation} (applying a fitted model unchanged to new patients, which was not done). The phrase ``risk stratification'' has been replaced by ``classification of a glucose-defined outcome among people who already have OGTT measurements'', and the text states that the models do not predict future diabetes and are not a screening tool.
+
+\changes M Sections~1, 3.1, 3.11, 4.8 and Discussion; Table~11.
+
+\subsection*{Issue 5 --- Feature-selection stability}
+\comment{Report a quantitative stability measure, compare RFECV with stability selection, discuss redundancy among engineered features, and consider a one-standard-error rule.}
+
+\response All four suggestions were implemented.
+
+%STABILITY-RESPONSE%
+
+\changes M Sections~3.11, 4.2 and 4.8, Table~11; new Supplementary Section~S10 (Tables~S6 and S7).
+
+\section*{Additional technical and presentation issues}
+
+\begin{description}[style=nextline, leftmargin=0pt, itemsep=4pt]
+\item[Single hold-out split of 154 patients] The limitation now explains the sampling variability concretely (each missed case changes hold-out sensitivity by 1.9 percentage points) and reports the spread over resamples from the 50-fold cross-validation (fold-level ROC-AUC of stacking + RFECV 0.75--0.92). Inference remains based on the repeated cross-validation.
+\item[Fixed hyperparameters] The Methods and Limitations already state that all comparisons are conditional on the prespecified configurations; this is unchanged and repeated in the contribution paragraph.
+\item[No learner-specific RFECV for most models] A new limitation justifies the common selector (a fair, identical protocol at one RFECV fit per fold instead of 11) and notes that the LR-ranked RFECV, the two alternative selectors and the near-identical results with all features indicate that this choice did not change the conclusions.
+\item[NHANES not survey-weighted] New Methods paragraph ``Survey design'': the replication is a methodological comparison and is deliberately unweighted. As a sensitivity analysis, ROC-AUC and prevalence were recomputed with the OGTT-subsample weights (\texttt{WTSOG2YR}). The weighted prevalence was lower (24.1\% against 30.4\%), but ROC-AUC changed by at most 0.013 (hold-out: stacking + RFECV 0.795 against 0.783; logistic regression 0.790 against 0.777). A new limitation states that the analysis supports conclusions about the framework, not population-level estimates.
+\item[Clinical applicability] All wording implying screening or deployment was reviewed; see Issue~4.
+\item[Threshold selection] Addressed under Issue~1: thresholds are now interpreted on the recalibrated scale, and the uncorrected 0.5 threshold is shown to correspond to a calibrated risk of 0.35.
+\item[Feature engineering] Table~2 gives the rationale for each derived feature; the new redundancy analysis (Table~S7) shows that most engineered features are strongly correlated with one of their inputs ($|\rho| \geq 0.8$), which the Results now use to explain the fold-to-fold variation of the selected subsets.
+\item[Literature comparison] Related work now cites the leakage checklist of Bernett et al.\ (Nat Methods 2024), the population-based comparison of Nusinovici et al.\ (J Clin Epidemiol 2020), in which logistic regression matched machine learning for incident diabetes, the low-risk-of-bias finding of Christodoulou et al., the Nogueira stability index, and the decision-curve interpretation guide of Vickers et al.\ (Diagn Progn Res 2019).
+\item[Manuscript presentation] All tables fit the text width at 8~pt or larger, the decision-curve legend was moved below the panels, and terminology was standardised (see Issue~4).
+\end{description}
+
+\section*{Editorial points}
+\begin{itemize}[nosep]
+  \item ``Replication'', ``external validation'' and ``risk prediction'' are now used only as defined in the new Terminology paragraph.
+  \item All supplementary sections and tables cited in the manuscript exist and are numbered consistently; the new material is in Section~S10.
+  \item All code for the new analyses is in \texttt{t2d/robustness.py}; every new table and figure is generated by \texttt{paper/make\_assets.py} from the CSV files in \texttt{results/robustness/}.
+\end{itemize}
+
+\end{document}

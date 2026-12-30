@@ -1,0 +1,3 @@
+selector,n_subsets,n_candidates,size_mean,size_min,size_max,nogueira,nogueira_repeat_min,nogueira_repeat_max,jaccard_mean,n_always,n_never
+rfecv_lr,50,13,4.36,3.0,11.0,0.6191238982851041,0.47277777777777774,0.7111111111111111,0.7144825514621432,2,2
+rfecv_rf,50,13,9.4,3.0,13.0,0.291576204950065,0.1567087743257085,0.29721647112951455,0.6722625900176921,3,0

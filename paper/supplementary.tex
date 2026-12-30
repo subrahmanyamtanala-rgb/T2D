@@ -14,6 +14,7 @@
 \usepackage{orcidlink}
 \usepackage{microtype}
 \setlength{\emergencystretch}{1.5em}
+\makeatletter\newcommand{\tableinput}[1]{\@@input #1 }\makeatother
 \input{journal}
 \usepackage{xurl}
 \usepackage[font=small,labelfont=bf]{caption}
@@ -36,7 +37,7 @@
 
 \section{Validation design: where each loop runs}
 
-Figure~\ref{fig:nested} shows the complete validation design. There are three nested levels. The \emph{outer} level is the 5$\times$10-fold repeated cross-validation used for model comparison. Within each outer training part there are two \emph{inner} levels: the 5-fold cross-validation that RFECV uses to choose the subset size, and the 5-fold split that produces out-of-fold probabilities for the stacking meta-learner. The 154-patient hold-out set is separated before any modelling and is used once, by the final pipeline refitted on all 614 development patients.
+Figure~\ref{fig:nested} shows the complete validation design. There are three nested levels. The \emph{outer} level is the 5$\times$10-fold repeated cross-validation used for model comparison. Within each outer training part there are two \emph{inner} levels: the 5-fold cross-validation that RFECV uses to choose the subset size, and the 5-fold split that produces out-of-fold probabilities for the stacking meta-learner. The 154-patient hold-out set is separated before any modelling and is used once, by the final pipeline refitted on all 614 development patients. In the primary pipeline, the imputer, scaler and RFECV are fitted once on the whole outer training part, and the stack's internal folds then use the resulting feature subset (main text, Algorithm~1). The internal held-out rows therefore contributed to the subset on which they are predicted, which can make the meta-learner's inputs slightly optimistic, although no outer validation or hold-out patient is involved. The fully nested variant reported in the main text (Table~11) refits all four steps inside every internal stacking fold.
 
 \begin{figure}[!htbp]
 \centering
@@ -273,5 +274,39 @@ File & SHA-256 \\
 \paragraph{Earlier processed copy} An earlier version of this analysis used a third-party processed copy (\url{https://github.com/ChintanaL/diabetes-prediction-using-nhanes-dataset}, commit \texttt{074e664}), because the CDC site could not be reached from the analysis environment. Its laboratory file covers only 1454 OGTT participants and yielded 902 of the 1815 eligible adults. For these 902 adults every sex, age, BMI, glucose, insulin and HbA1c value equals the official one; diastolic blood pressure differs because the copy used only the second reading. All results reported here use the official files.
 
 \paragraph{Reproduction} \texttt{python -m t2d.nhanes --cdc data/nhanes\_cdc} rebuilds the cohort. The analysis is then re-run with \nolinkurl{python -m t2d.analysis --dataset nhanes --output-dir results/external_nhanes} and \texttt{--stage cv}, \texttt{--stage summarize} and \texttt{--stage holdout}.
+
+\section{Feature-selection stability and redundancy}
+
+Table~\ref{tab:s-stability} quantifies how reproducible the selected subsets were across the 50 outer folds. The Nogueira index~\cite{s-nogueira} equals 1 when every fold selects the same subset and 0 when the agreement is no better than that of random subsets of the same sizes. As a rough guide, values above 0.75 indicate excellent and values between 0.4 and 0.75 intermediate stability. The mean pairwise Jaccard similarity is not corrected for chance and is therefore high whenever most candidates are kept. Table~\ref{tab:s-redundancy} lists the candidate pairs with an absolute Spearman correlation of at least 0.8 on the imputed development set. Most engineered features are strongly correlated with one of their inputs, which explains why the selected subsets can differ between folds without any change in discrimination.
+
+\begin{table}[H]
+\centering
+\caption{Stability of the selected feature subsets over the 50 outer folds (5$\times$10-fold cross-validation). Size, mean (range) number of selected features; Nogueira, chance-corrected stability index over all 50 subsets, with its range over the five repeats of 10 folds; Jaccard, mean pairwise Jaccard similarity; Always, number of candidates selected in every fold.}
+\label{tab:s-stability}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Selector & Size & Nogueira & Range over repeats & Jaccard & Always \\
+\midrule
+\tableinput{tables/supp_stability.tex}
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Strongly correlated candidate pairs ($|\rho| \geq 0.8$, Spearman, imputed development set).}
+\label{tab:s-redundancy}
+\small
+\begin{tabular}{llr}
+\toprule
+Feature & Correlated feature & $\rho$ \\
+\midrule
+\tableinput{tables/supp_redundancy.tex}
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{1}
+\bibitem{s-nogueira} S.~Nogueira, K.~Sechidis, G.~Brown, On the stability of feature selection algorithms, J. Mach. Learn. Res. 18 (174) (2018) 1--54.
+\end{thebibliography}
 
 \end{document}

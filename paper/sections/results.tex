@@ -100,6 +100,22 @@ Thresholds fixed on development-set out-of-fold predictions transferred reasonab
 
 In this internal decision-curve analysis (Fig.~\ref{fig:dca}), all three models had higher net benefit than treating all or no patients across threshold probabilities from 0.10 to 0.55; logistic regression fell to zero net benefit at 0.60. The three curves were nearly identical up to a threshold of 0.45 (differences in net benefit of at most 0.03). Above 0.50, the stack retained slightly more net benefit than logistic regression, but this region is based on few patients.
 
+Because the uncorrected probabilities overestimate risk, these curves do not use the harm ratio implied by each threshold. After logistic recalibration fitted on development out-of-fold predictions ($\alpha = -0.616$, $\beta = 1.031$ for the stack), the hold-out calibration intercept of stacking + RFECV fell from $-0.624$ to $-0.015$ and the Brier score from 0.177 to 0.169; ROC-AUC was unchanged (Table~\ref{tab:recal}). The positive net benefit persisted (Fig.~\ref{fig:dca}b). The stack had higher net benefit than treating all or no patients at every threshold from 0.05 to 0.66, compared with 0.09 to 0.62 before recalibration. At thresholds of 0.10, 0.20 and 0.30, net benefit after recalibration was 0.298, 0.234 and 0.194, compared with 0.286, 0.256 and 0.195 before. The main consequence of recalibration was therefore a change in the meaning of the threshold, not a gain in benefit. A threshold of 0.5 on the uncorrected scale corresponds to a calibrated risk of $\operatorname{expit}(-0.616) = 0.35$, the prevalence, so it does not represent the 1:1 harm ratio that its nominal value suggests. Logistic regression behaved in the same way, and the two models again had nearly identical net benefit up to a threshold of about 0.30. The NHANES hold-out set showed the same pattern: recalibration moved the stack's intercept from $-0.796$ to $+0.021$, lowered its Brier score from 0.190 to 0.170, and widened the range of positive net benefit from 0.12--0.53 to 0.06--0.80.
+
+\begin{table}[!htbp]
+\centering
+\caption{Hold-out calibration and net benefit before and after logistic recalibration. The recalibration model was fitted on development-set out-of-fold predictions and applied unchanged to the hold-out set; ROC-AUC is unchanged by this monotone transformation. NB$_{t}$, net benefit at threshold probability $t$. ``Useful range'' is the unbroken range of thresholds, searched from 0.05 to 0.80, from the lowest threshold at which the model's net benefit exceeded both treating all and treating none.}
+\label{tab:recal}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccccccc}
+\toprule
+Model & Brier & Intercept & Slope & NB$_{0.1}$ & NB$_{0.2}$ & NB$_{0.3}$ & Useful range \\
+\midrule
+\tableinput{tables/tab_recal.tex}
+\end{tabular}
+\end{table}
+
 \begin{table*}[!htbp]
 \centering
 \caption{Sensitivity-targeted operating points. Thresholds were chosen on development-set out-of-fold predictions and applied unchanged to the hold-out set. Bootstrap 95\% CIs are shown in grey beneath. ``Flagged'' is the proportion of hold-out patients referred for confirmatory testing.}
@@ -114,12 +130,12 @@ Target & Threshold & Sensitivity & Specificity & PPV & NPV & Flagged \\
 \end{tabular}
 \end{table*}
 
-\begin{figure}[!htbp]
+\begin{figure*}[!htbp]
   \centering
   \includegraphics{fig6_dca.pdf}
-  \caption{Decision curves on the hold-out set. Net benefit is shown against the threshold probability at which a patient would be referred for confirmatory testing.}
+  \caption{Decision curves on the hold-out set. Net benefit is shown against the threshold probability at which a patient would be referred for confirmatory testing, (a) with the original, class-weighted probabilities and (b) after logistic recalibration fitted on development out-of-fold predictions. Only in (b) can the threshold be read as an absolute risk.}
   \label{fig:dca}
-\end{figure}
+\end{figure*}
 
 \input{sections/results_missing}
 
@@ -127,7 +143,7 @@ Target & Threshold & Sensitivity & Specificity & PPV & NPV & Flagged \\
 \subsection{Replication in NHANES 2013--2014}
 The main findings replicated in the independent NHANES cohort (Table~\ref{tab:external}). Overall discrimination was lower than in PIMA, as expected for an outcome not defined by the glucose predictor. In 5$\times$10-fold cross-validation, stacking and logistic regression were practically equivalent: logistic regression reached 0.787 (95\% CI 0.763--0.811) on all 13 candidates and 0.789 (0.764--0.814) with its own coefficient-ranked RFECV, compared with 0.785 (0.758--0.812) for stacking + RFECV. The difference between stacking + RFECV and logistic regression was $-0.001$ (Holm-adjusted $p = 1.00$). Most single flexible learners discriminated less well than logistic regression in this larger cohort. After Holm adjustment, random forest, XGBoost, the SVM, $k$-NN, LightGBM and the decision tree were significantly worse with and without RFECV (for example random forest + RFECV 0.755, XGBoost + RFECV 0.757, SVM 0.755, LightGBM + RFECV 0.735; all adjusted $p \leq 0.037$), whereas gradient boosting, naive Bayes and extra trees + RFECV were not. RFECV reduced the candidates from 13 to a mean of 9.4 without loss of discrimination. It kept the engineered \texttt{Glucose\_BMI}, \texttt{Glucose\_Age} and \texttt{BMI\_Age} in every fold, and 2-h glucose and \texttt{HOMA\_IR\_surrogate} in 88\%.
 
-On the 363-patient NHANES hold-out set (110 events), stacking + RFECV reached a ROC-AUC of 0.783 (0.736--0.831), sensitivity 0.709, specificity 0.704 and MCC 0.384. Logistic regression reached 0.777 (0.729--0.825), and no DeLong comparison was significant (smallest adjusted $p = 0.72$). The hold-out estimates agreed closely with the cross-validated ones.
+On the 363-patient NHANES hold-out set (110 events), stacking + RFECV reached a ROC-AUC of 0.783 (0.736--0.831), sensitivity 0.709, specificity 0.704 and MCC 0.384. Logistic regression reached 0.777 (0.729--0.825), and no DeLong comparison was significant (smallest adjusted $p = 0.72$). The hold-out estimates agreed closely with the cross-validated ones. Weighting by the OGTT-subsample examination weights did not change these conclusions. The weighted prevalence of HbA1c $\geq 5.7\%$ was lower than the unweighted one (24.1\% against 30.4\% in the development set), but ROC-AUC changed by at most 0.013. On the hold-out set, the weighted ROC-AUC was 0.795 for stacking + RFECV and 0.790 for logistic regression (unweighted 0.783 and 0.777). On the pooled development out-of-fold predictions it was 0.787 and 0.791 (unweighted 0.785 and 0.786). These weighted values are descriptive and are not population-level estimates (Section~\ref{sec:nhanes-methods}).
 
 The calibration finding replicated closely. On pooled out-of-fold predictions, the calibration intercept was $-0.821$ for stacking + RFECV and $-0.834$ for logistic regression. The logit of the NHANES development-set prevalence is $-0.83$, so the offset again matched the shift expected from balanced class weighting. The calibration slope of the stack was 1.025. The unweighted, Platt-calibrated SVM was again well calibrated (intercept $-0.014$, slope 0.987). In SHAP attributions, age, 2-h glucose and BMI dominated (mean $|\mathrm{SHAP}|$ 0.152, 0.072 and 0.064). Sex, blood pressure and insulin received zero attribution, because the final RFECV subset (\texttt{Glucose\_BMI}, \texttt{Glucose\_Age}, \texttt{BMI\_Age}) contains no feature derived from them.
 
@@ -144,6 +160,27 @@ The calibration finding replicated closely. On pooled out-of-fold predictions, t
 Model & CV ROC-AUC & ROC-AUC & \begin{tabular}[b]{@{}c@{}}$\Delta$AUC\\(adj.\ $p$)\end{tabular} & ROC-AUC & \begin{tabular}[b]{@{}c@{}}$\Delta$AUC\\(adj.\ $p$)\end{tabular} \\
 \midrule
 \input{tables/tab_external.tex}
+\end{tabular}
+\end{table*}
+
+\FloatBarrier
+\subsection{Robustness analyses}
+\label{sec:robust-results}
+%ROBUST-TEXT%
+
+\begin{table*}[!htbp]
+\centering
+\caption{Robustness analyses (5$\times$10-fold cross-validation on the development sets; NHANES fully nested: first two repeats, 20 folds). ROC-AUC is the fold mean with Nadeau--Bengio corrected 95\% CI beneath. $\Delta$AUC is a paired difference on the same folds, with the uncorrected corrected-resampled $t$-test $p$-value in brackets; its reference differs by block: the standard stacking + RFECV pipeline (fully nested), the same model with glucose (ablation), and logistic regression on all features (alternative selectors). Feat., number of input features (mean over folds after selection). 1-SE, one-standard-error rule.}
+\label{tab:robust}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{PIMA} & \multicolumn{3}{c}{NHANES} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Analysis & Feat. & ROC-AUC & $\Delta$AUC ($p$) & Feat. & ROC-AUC & $\Delta$AUC ($p$) \\
+\midrule
+\tableinput{tables/tab_robustness.tex}
 \end{tabular}
 \end{table*}
 
