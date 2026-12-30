@@ -12,6 +12,7 @@
 \usepackage{microtype}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{3em}
 \definecolor{revq}{HTML}{52514E}
 \newcommand{\comment}[1]{\par\noindent{\color{revq}\textit{#1}}\par}
 \newcommand{\response}{\par\noindent\textbf{Response.}\ }
@@ -37,7 +38,21 @@ We thank the reviewer for a careful and constructive report. Every point has bee
 
 None of them changes the central conclusion. Section, table and figure numbers below refer to the revised manuscript (M) and supplement (S).
 
-%RESPONSE-SUMMARY%
+\paragraph{Summary of the new results}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{lL}
+\toprule
+Analysis & Result \\
+\midrule
+Fully nested stacking & No optimism: ROC-AUC 0.845 against 0.843 in PIMA ($p = 0.49$), 0.786 against 0.785 in NHANES ($p = 0.62$). \\
+Recalibrated decision curves & Intercept $-0.62 \to -0.02$; positive net benefit persists (thresholds 0.05--0.66); a nominal 0.5 threshold equals a calibrated risk of 0.35. \\
+Glucose ablation & ROC-AUC falls by about 0.07 in PIMA and 0.035 in NHANES; stacking still equals logistic regression. \\
+Selection stability & RFECV Nogueira index 0.41 (PIMA), 0.29 (NHANES); the 1-SE rule halves the subset and doubles stability with no loss of ROC-AUC. \\
+NHANES survey weights & Weighted ROC-AUC within 0.013 of unweighted. \\
+\bottomrule
+\end{tabularx}
+\end{center}
 
 \section*{Major issues}
 
@@ -65,7 +80,7 @@ To test whether this matters, we implemented a \emph{fully nested} variant (\tex
 \begin{itemize}[nosep]
   \item \textbf{PIMA, 5$\times$10-fold cross-validation:} ROC-AUC 0.845 (95\% CI 0.811--0.879) for the fully nested pipeline against 0.843 for the primary pipeline on the same folds; paired difference $+0.002$ (corrected resampled $t$-test $p = 0.49$); fold-level differences from $-0.012$ to $+0.022$; Brier score 0.164 against 0.165.
   \item \textbf{PIMA hold-out:} ROC-AUC 0.820 against 0.822 (DeLong $p = 0.53$); predicted probabilities differed by at most 0.07.
-  %NESTED-NHANES-RESPONSE%
+  \item \textbf{NHANES, first two repeats (20 folds):} 0.786 (0.747--0.825) against 0.785, difference $+0.001$ ($p = 0.62$); hold-out 0.785 against 0.783 (DeLong $p = 0.89$).
 \end{itemize}
 The nesting of feature selection within the stack therefore did not make the reported results optimistic. We kept the primary pipeline for all reported comparisons, because it is the configuration that was prespecified, and report the fully nested variant as a robustness analysis.
 

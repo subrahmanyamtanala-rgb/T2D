@@ -70,6 +70,21 @@ E.~Christodoulou, J.~Ma, G.~S. Collins, E.~W. Steyerberg, J.~Y. Verbakel,
 \newblock \href {https://doi.org/10.1016/j.jclinepi.2019.02.004}
   {\path{doi:10.1016/j.jclinepi.2019.02.004}}.
 
+\bibitem{nusinovici2020lr}
+S.~Nusinovici, Y.~C. Tham, M.~Y. Chak~Yan, D.~S. Wei~Ting, J.~Li,
+  C.~Sabanayagam, T.~Y. Wong, C.-Y. Cheng, Logistic regression was as good as
+  machine learning for predicting major chronic diseases, Journal of Clinical
+  Epidemiology 122 (2020) 56--69.
+\newblock \href {https://doi.org/10.1016/j.jclinepi.2020.03.002}
+  {\path{doi:10.1016/j.jclinepi.2020.03.002}}.
+
+\bibitem{idris2024stacking}
+N.~F. Idris, M.~A. Ismail, M.~I. Mohd~Jaya, A.~O. Ibrahim, A.~W. Abulfaraj,
+  F.~Binzagr, Stacking with recursive feature elimination-isolation forest for
+  classification of diabetes mellitus, PLOS ONE 19~(5) (2024) e0302595.
+\newblock \href {https://doi.org/10.1371/journal.pone.0302595}
+  {\path{doi:10.1371/journal.pone.0302595}}.
+
 \bibitem{nadeau2003inference}
 C.~Nadeau, Y.~Bengio, Inference for the generalization error, Machine Learning
   52~(3) (2003) 239--281.
@@ -111,6 +126,13 @@ A.~J. Vickers, E.~B. Elkin, Decision curve analysis: a novel method for
 S.~M. Lundberg, S.-I. Lee, A unified approach to interpreting model
   predictions, in: Advances in Neural Information Processing Systems 30, 2017,
   pp. 4765--4774.
+
+\bibitem{meinshausen2010stability}
+N.~Meinshausen, P.~B{\"u}hlmann, Stability selection, Journal of the Royal
+  Statistical Society: Series B (Statistical Methodology) 72~(4) (2010)
+  417--473.
+\newblock \href {https://doi.org/10.1111/j.1467-9868.2010.00740.x}
+  {\path{doi:10.1111/j.1467-9868.2010.00740.x}}.
 
 \bibitem{nhanes2013}
 {Centers for Disease Control and Prevention, National Center for Health
@@ -182,18 +204,22 @@ S.~K. Kalagotla, S.~V. Gangashetty, K.~Giridhar, A novel stacking technique for
 \newblock \href {https://doi.org/10.1016/j.compbiomed.2021.104554}
   {\path{doi:10.1016/j.compbiomed.2021.104554}}.
 
-\bibitem{idris2024stacking}
-N.~F. Idris, M.~A. Ismail, M.~I. Mohd~Jaya, A.~O. Ibrahim, A.~W. Abulfaraj,
-  F.~Binzagr, Stacking with recursive feature elimination-isolation forest for
-  classification of diabetes mellitus, PLOS ONE 19~(5) (2024) e0302595.
-\newblock \href {https://doi.org/10.1371/journal.pone.0302595}
-  {\path{doi:10.1371/journal.pone.0302595}}.
-
 \bibitem{varma2006bias}
 S.~Varma, R.~Simon, Bias in error estimation when using cross-validation for
   model selection, BMC Bioinformatics 7 (2006) 91.
 \newblock \href {https://doi.org/10.1186/1471-2105-7-91}
   {\path{doi:10.1186/1471-2105-7-91}}.
+
+\bibitem{bernett2024leakage}
+J.~Bernett, D.~B. Blumenthal, D.~G. Grimm, F.~Haselbeck, R.~Joeres, O.~V.
+  Kalinina, M.~List, Guiding questions to avoid data leakage in biological
+  machine learning applications, Nature Methods 21~(8) (2024) 1444--1453.
+\newblock \href {https://doi.org/10.1038/s41592-024-02362-y}
+  {\path{doi:10.1038/s41592-024-02362-y}}.
+
+\bibitem{nogueira2018stability}
+S.~Nogueira, K.~Sechidis, G.~Brown, On the stability of feature selection
+  algorithms, Journal of Machine Learning Research 18~(174) (2018) 1--54.
 
 \bibitem{collins2024tripodai}
 G.~S. Collins, K.~G.~M. Moons, P.~Dhiman, et~al., {TRIPOD+AI} statement:
@@ -241,6 +267,19 @@ D.~Chicco, G.~Jurman, The advantages of the {M}atthews correlation coefficient
 \newblock \href {https://doi.org/10.1186/s12864-019-6413-7}
   {\path{doi:10.1186/s12864-019-6413-7}}.
 
+\bibitem{vickers2019dcaguide}
+A.~J. Vickers, B.~van Calster, E.~W. Steyerberg, A simple, step-by-step guide
+  to interpreting decision curve analysis, Diagnostic and Prognostic Research 3
+  (2019) 18.
+\newblock \href {https://doi.org/10.1186/s41512-019-0064-7}
+  {\path{doi:10.1186/s41512-019-0064-7}}.
+
+\bibitem{steyerberg2019cpm}
+E.~W. Steyerberg, Clinical Prediction Models: A Practical Approach to
+  Development, Validation, and Updating, 2nd Edition, Springer, Cham, 2019.
+\newblock \href {https://doi.org/10.1007/978-3-030-16399-0}
+  {\path{doi:10.1007/978-3-030-16399-0}}.
+
 \bibitem{sperrin2020missing}
 M.~Sperrin, G.~P. Martin, R.~Sisk, N.~Peek, Missing data should be handled
   differently for prediction than for description or causal explanation,
@@ -261,19 +300,22 @@ O.~Troyanskaya, M.~Cantor, G.~Sherlock, P.~Brown, T.~Hastie, R.~Tibshirani,
 \newblock \href {https://doi.org/10.1093/bioinformatics/17.6.520}
   {\path{doi:10.1093/bioinformatics/17.6.520}}.
 
+\bibitem{johnson2013nhanesguide}
+C.~L. Johnson, R.~Paulose-Ram, C.~L. Ogden, M.~D. Carroll, D.~Kruszon-Moran,
+  S.~M. Dohrmann, L.~R. Curtin, National {H}ealth and {N}utrition {E}xamination
+  {S}urvey: analytic guidelines, 1999--2010, Vital and Health Statistics,
+  Series 2~(161) (2013) 1--24.
+
+\bibitem{breiman1984cart}
+L.~Breiman, J.~H. Friedman, R.~A. Olshen, C.~J. Stone, Classification and
+  Regression Trees, Wadsworth, Belmont, CA, 1984.
+
 \bibitem{pedregosa2011sklearn}
 F.~Pedregosa, G.~Varoquaux, A.~Gramfort, V.~Michel, B.~Thirion, O.~Grisel,
   M.~Blondel, P.~Prettenhofer, R.~Weiss, V.~Dubourg, J.~Vanderplas, A.~Passos,
   D.~Cournapeau, M.~Brucher, M.~Perrot, {\'E}.~Duchesnay, Scikit-learn: Machine
   learning in {P}ython, Journal of Machine Learning Research 12 (2011)
   2825--2830.
-
-\bibitem{meinshausen2010stability}
-N.~Meinshausen, P.~B{\"u}hlmann, Stability selection, Journal of the Royal
-  Statistical Society: Series B (Statistical Methodology) 72~(4) (2010)
-  417--473.
-\newblock \href {https://doi.org/10.1111/j.1467-9868.2010.00740.x}
-  {\path{doi:10.1111/j.1467-9868.2010.00740.x}}.
 
 \bibitem{riley2020samplesize}
 R.~D. Riley, J.~Ensor, K.~I.~E. Snell, et~al., Calculating the sample size

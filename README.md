@@ -90,8 +90,8 @@ Outputs in `results/`:
 
 ## Extended validation and manuscript
 
-`t2d/analysis.py` runs the extended validation used in the manuscript (`paper/`, prepared for
-*Computers in Biology and Medicine*). Results are written to `results/revision/`.
+`t2d/analysis.py` runs the extended validation used in the manuscript (`paper/`). Results are written to
+`results/revision/` (PIMA) and, with `--dataset nhanes --output-dir results/external_nhanes`, for the NHANES replication.
 
 ```bash
 python -m t2d.analysis --stage cv        # 5x10-fold repeated CV, corrected CIs, Holm-adjusted tests (~40 min)
@@ -99,6 +99,21 @@ python -m t2d.analysis --stage holdout   # hold-out bootstrap CIs, DeLong, calib
 python -m t2d.analysis --stage missing   # median vs. indicators vs. iterative vs. KNN imputation (~35 min)
 paper/build.sh                           # figures, tables, manuscript.pdf, highlights.pdf, cover_letter.pdf
 ```
+
+`t2d/robustness.py` runs the robustness analyses added in revision (outputs in `results/robustness/<dataset>/`),
+paired fold by fold with the main analysis:
+
+```bash
+python -m t2d.robustness --dataset pima --stage nested     # preprocessing + RFECV refitted in every stacking fold (~2 h)
+python -m t2d.robustness --dataset pima --stage ablation   # glucose and glucose-derived features removed
+python -m t2d.robustness --dataset pima --stage selection  # 1-SE RFECV and stability selection
+python -m t2d.robustness --dataset pima --stage stability  # Nogueira stability index, candidate redundancy
+python -m t2d.robustness --dataset pima --stage recal      # logistic recalibration and decision curves
+python -m t2d.robustness --dataset nhanes --stage weights  # NHANES survey-weighted ROC-AUC
+```
+
+Long stages resume from the folds already written. `paper/response_to_review.tex` is the point-by-point
+response to the methodological review.
 
 The statistical tools live in `t2d/stats.py`:
 

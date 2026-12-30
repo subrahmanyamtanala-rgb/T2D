@@ -166,7 +166,7 @@ Model & CV ROC-AUC & ROC-AUC & \begin{tabular}[b]{@{}c@{}}$\Delta$AUC\\(adj.\ $p
 \FloatBarrier
 \subsection{Robustness analyses}
 \label{sec:robust-results}
-\paragraph{Fully nested stacking} Refitting imputation, feature engineering, scaling and RFECV inside every internal stacking fold did not change discrimination (Table~\ref{tab:robust}). In PIMA, the fully nested pipeline reached a cross-validated ROC-AUC of 0.845 (95\% CI 0.811--0.879), compared with 0.843 for the standard pipeline on the same 50 folds. The paired difference was $+0.002$ ($p = 0.49$), and fold-level differences ranged from $-0.012$ to $+0.022$. The Brier score was also unchanged (0.164 against 0.165). The subsets selected inside the internal folds varied between 5 and 16 features (median 12). On the hold-out set, the fully nested pipeline reached a ROC-AUC of 0.820 against 0.822 (DeLong $p = 0.53$), and its predicted probabilities differed from those of the standard pipeline by at most 0.07. %NESTED-NHANES% The way feature selection was nested within the stack therefore did not make the reported results optimistic.
+\paragraph{Fully nested stacking} Refitting imputation, feature engineering, scaling and RFECV inside every internal stacking fold did not change discrimination (Table~\ref{tab:robust}). In PIMA, the fully nested pipeline reached a cross-validated ROC-AUC of 0.845 (95\% CI 0.811--0.879), compared with 0.843 for the standard pipeline on the same 50 folds. The paired difference was $+0.002$ ($p = 0.49$), and fold-level differences ranged from $-0.012$ to $+0.022$. The Brier score was also unchanged (0.164 against 0.165). The subsets selected inside the internal folds varied between 5 and 16 features (median 12). On the hold-out set, the fully nested pipeline reached a ROC-AUC of 0.820 against 0.822 (DeLong $p = 0.53$), and its predicted probabilities differed from those of the standard pipeline by at most 0.07. In NHANES (first two repeats, 20 folds), the fully nested pipeline reached 0.786 (0.747--0.825) against 0.785 ($+0.001$, $p = 0.62$), and 0.785 against 0.783 on the hold-out set (DeLong $p = 0.89$). Hold-out probabilities differed by up to 0.26 there, because the final fully nested selector kept a different three-feature subset, but discrimination was the same. The way feature selection was nested within the stack therefore did not make the reported results optimistic.
 
 \paragraph{Glucose ablation} Removing 2-h glucose and the five features derived from it reduced cross-validated ROC-AUC in PIMA from 0.842 to 0.769 (95\% CI 0.728--0.810) for logistic regression and from 0.843 to 0.777 (0.733--0.820) for stacking + RFECV (paired differences $-0.073$ and $-0.066$; both $p < 0.001$), and raised the Brier score from about 0.165 to 0.195. About seven ROC-AUC points of the PIMA discrimination therefore depend on the glycaemic measurement that is closely tied to the outcome definition. The remaining discrimination came mainly from BMI, age, insulin and the pedigree function, which RFECV kept in every fold. In NHANES, whose HbA1c outcome is not defined by glucose, the loss was about half as large ($-0.034$ for logistic regression, 0.787 to 0.753; $-0.035$ for stacking + RFECV). Without glucose, stacking + RFECV and logistic regression again did not differ ($+0.008$, $p = 0.47$ in PIMA; $-0.003$, $p = 0.45$ in NHANES).
 
@@ -174,15 +174,15 @@ Model & CV ROC-AUC & ROC-AUC & \begin{tabular}[b]{@{}c@{}}$\Delta$AUC\\(adj.\ $p
 
 \begin{table*}[!htbp]
 \centering
-\caption{Robustness analyses (5$\times$10-fold cross-validation on the development sets; NHANES fully nested: first two repeats, 20 folds). ROC-AUC is the fold mean with Nadeau--Bengio corrected 95\% CI beneath. $\Delta$AUC is a paired difference on the same folds, with the uncorrected corrected-resampled $t$-test $p$-value in brackets; its reference differs by block: the standard stacking + RFECV pipeline (fully nested), the same model with glucose (ablation), and logistic regression on all features (alternative selectors). Feat., number of input features (mean over folds after selection). 1-SE, one-standard-error rule.}
+\caption{Robustness analyses (5$\times$10-fold cross-validation on the development sets; NHANES fully nested: first two repeats, 20 folds). ROC-AUC is the fold mean with Nadeau--Bengio corrected 95\% CI beneath. $\Delta$AUC is the paired difference from the reference named in each block, on the same folds, with the corrected resampled $t$-test $p$-value (not adjusted for multiplicity) beneath. Feat., number of input features (mean over folds after selection); LR, logistic regression; 1-SE RFECV, RFECV with the one-standard-error rule; stability sel., stability selection.}
 \label{tab:robust}
 \scriptsize
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{2.4pt}
 \begin{tabular}{lcccccc}
 \toprule
  & \multicolumn{3}{c}{PIMA} & \multicolumn{3}{c}{NHANES} \\
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}
-Analysis & Feat. & ROC-AUC & $\Delta$AUC ($p$) & Feat. & ROC-AUC & $\Delta$AUC ($p$) \\
+Analysis & Feat. & ROC-AUC & $\Delta$AUC & Feat. & ROC-AUC & $\Delta$AUC \\
 \midrule
 \tableinput{tables/tab_robustness.tex}
 \end{tabular}

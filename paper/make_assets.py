@@ -407,8 +407,8 @@ def table_robustness(rob_p, rob_n, out):
         r = df[df[col] == key].iloc[0]
         lo, hi = (r[auc.replace("_mean", "_lo")], r[auc.replace("_mean", "_hi")]) if auc.endswith("_mean") else \
             (r[auc + "_lo"], r[auc + "_hi"])
-        return ([nfeat(r.n_features, feat), f"{r[auc]:.3f}", f"{signed(r[diff])} ({pfmt(r[p])})"],
-                ["", lohi(lo, hi), ""])
+        return ([nfeat(r.n_features, feat), f"{r[auc]:.3f}", signed(r[diff])],
+                ["", lohi(lo, hi), f"($p$ = {pfmt(r[p])})".replace("= <", "< ")])
 
     rows = []
 
@@ -419,20 +419,20 @@ def table_robustness(rob_p, rob_n, out):
         rows.append(f"\\quad {label} & " + " & ".join(a[0] + b[0]) + r" \\")
         rows.append(" & " + cirow(*(a[1] + b[1])))
 
-    block("Fully nested stacking (vs standard stacking + RFECV on the same folds)")
+    block("Fully nested stacking (reference: standard stacking + RFECV)")
     n_p, n_n = _rob(rob_p, "nested_summary.csv"), _rob(rob_n, "nested_summary.csv")
     add("Stacking + RFECV, fully nested", cells(n_p, "stacking_rfecv_fully_nested"), cells(n_n, "stacking_rfecv_fully_nested"))
-    block("Glucose ablation (vs the same model with glucose)")
+    block("Glucose ablation (reference: same model with glucose)")
     a_p, a_n = _rob(rob_p, "ablation_summary.csv"), _rob(rob_n, "ablation_summary.csv")
-    for key, label, sel in (("lr", "Logistic regression", False), ("stacking", "Stacking", False),
+    for key, label, sel in (("lr", "LR", False), ("stacking", "Stacking", False),
                             ("stacking_rfecv", "Stacking + RFECV", True)):
-        add(label + " without glucose",
+        add(label + ", no glucose",
             cells(a_p, key, feat=sel, auc="roc_auc_ablated"), cells(a_n, key, feat=sel, auc="roc_auc_ablated"))
-    block("Alternative feature selectors (vs logistic regression on all features)")
+    block("Alternative selectors (reference: LR on all features)")
     s_p, s_n = _rob(rob_p, "selection_summary_vs_lr.csv"), _rob(rob_n, "selection_summary_vs_lr.csv")
-    for key, label in (("lr+rfecv_1se", "LR + RFECV (1-SE rule)"), ("stacking+rfecv_1se", "Stacking + RFECV (1-SE rule)"),
-                       ("lr+stability_selection", "LR + stability selection"),
-                       ("stacking+stability_selection", "Stacking + stability selection")):
+    for key, label in (("lr+rfecv_1se", "LR + 1-SE RFECV"), ("stacking+rfecv_1se", "Stacking + 1-SE RFECV"),
+                       ("lr+stability_selection", "LR + stability sel."),
+                       ("stacking+stability_selection", "Stacking + stability sel.")):
         add(label, cells(s_p, key), cells(s_n, key))
     (out / "tab_robustness.tex").write_text("\n".join(rows) + "\n\\bottomrule\n")
 

@@ -1,20 +1,20 @@
-\multicolumn{7}{l}{\textit{Fully nested stacking (vs standard stacking + RFECV on the same folds)}} \\
-\quad Stacking + RFECV, fully nested & -- & -- & -- & -- & -- & -- \\
- &  &  &  &  &  &  \\[2pt]
-\multicolumn{7}{l}{\textit{Glucose ablation (vs the same model with glucose)}} \\
-\quad Logistic regression without glucose & -- & -- & -- & -- & -- & -- \\
- &  &  &  &  &  &  \\[2pt]
-\quad Stacking without glucose & -- & -- & -- & -- & -- & -- \\
- &  &  &  &  &  &  \\[2pt]
-\quad Stacking + RFECV without glucose & -- & -- & -- & -- & -- & -- \\
- &  &  &  &  &  &  \\[2pt]
-\multicolumn{7}{l}{\textit{Alternative feature selectors (vs logistic regression on all features)}} \\
-\quad LR + RFECV (1-SE rule) & -- & -- & -- & -- & -- & -- \\
- &  &  &  &  &  &  \\[2pt]
-\quad Stacking + RFECV (1-SE rule) & -- & -- & -- & -- & -- & -- \\
- &  &  &  &  &  &  \\[2pt]
-\quad LR + stability selection & -- & -- & -- & -- & -- & -- \\
- &  &  &  &  &  &  \\[2pt]
-\quad Stacking + stability selection & -- & -- & -- & -- & -- & -- \\
- &  &  &  &  &  &  \\[2pt]
+\multicolumn{7}{l}{\textit{Fully nested stacking (reference: standard stacking + RFECV)}} \\
+\quad Stacking + RFECV, fully nested & 12.0 & 0.845 & $+$0.002 & 9.2 & 0.786 & $+$0.001 \\
+ &  & {\scriptsize\color{gray}(0.811--0.879)} & {\scriptsize\color{gray}($p$ = 0.490)} &  & {\scriptsize\color{gray}(0.747--0.825)} & {\scriptsize\color{gray}($p$ = 0.618)} \\[2pt]
+\multicolumn{7}{l}{\textit{Glucose ablation (reference: same model with glucose)}} \\
+\quad LR, no glucose & 10 & 0.769 & $-$0.073 & 7 & 0.753 & $-$0.034 \\
+ &  & {\scriptsize\color{gray}(0.728--0.810)} & {\scriptsize\color{gray}($p$ < 0.001)} &  & {\scriptsize\color{gray}(0.728--0.779)} & {\scriptsize\color{gray}($p$ < 0.001)} \\[2pt]
+\quad Stacking, no glucose & 10 & 0.777 & $-$0.069 & 7 & 0.749 & $-$0.037 \\
+ &  & {\scriptsize\color{gray}(0.734--0.820)} & {\scriptsize\color{gray}($p$ < 0.001)} &  & {\scriptsize\color{gray}(0.725--0.774)} & {\scriptsize\color{gray}($p$ < 0.001)} \\[2pt]
+\quad Stacking + RFECV, no glucose & 7.8 & 0.777 & $-$0.066 & 5.7 & 0.750 & $-$0.035 \\
+ &  & {\scriptsize\color{gray}(0.733--0.820)} & {\scriptsize\color{gray}($p$ < 0.001)} &  & {\scriptsize\color{gray}(0.725--0.776)} & {\scriptsize\color{gray}($p$ < 0.001)} \\[2pt]
+\multicolumn{7}{l}{\textit{Alternative selectors (reference: LR on all features)}} \\
+\quad LR + 1-SE RFECV & 6.0 & 0.841 & $-$0.001 & 4.1 & 0.787 & 0.000 \\
+ &  & {\scriptsize\color{gray}(0.806--0.875)} & {\scriptsize\color{gray}($p$ = 0.839)} &  & {\scriptsize\color{gray}(0.762--0.813)} & {\scriptsize\color{gray}($p$ = 0.928)} \\[2pt]
+\quad Stacking + 1-SE RFECV & 6.0 & 0.843 & $+$0.001 & 4.1 & 0.783 & $-$0.003 \\
+ &  & {\scriptsize\color{gray}(0.809--0.878)} & {\scriptsize\color{gray}($p$ = 0.877)} &  & {\scriptsize\color{gray}(0.757--0.809)} & {\scriptsize\color{gray}($p$ = 0.399)} \\[2pt]
+\quad LR + stability sel. & 3.1 & 0.831 & $-$0.011 & 4.0 & 0.790 & $+$0.003 \\
+ &  & {\scriptsize\color{gray}(0.798--0.864)} & {\scriptsize\color{gray}($p$ = 0.133)} &  & {\scriptsize\color{gray}(0.765--0.815)} & {\scriptsize\color{gray}($p$ = 0.226)} \\[2pt]
+\quad Stacking + stability sel. & 3.1 & 0.832 & $-$0.010 & 4.0 & 0.787 & 0.000 \\
+ &  & {\scriptsize\color{gray}(0.799--0.866)} & {\scriptsize\color{gray}($p$ = 0.208)} &  & {\scriptsize\color{gray}(0.761--0.813)} & {\scriptsize\color{gray}($p$ = 0.962)} \\[2pt]
 \bottomrule

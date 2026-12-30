@@ -1,0 +1,2 @@
+auc_fully_nested,auc_standard,auc_diff,delong_p,n_features,features,max_abs_proba_diff
+0.7848365073661516,0.7833992094861659,0.0014372978799856995,0.8893156022591882,3,Glucose_BMI Glucose_Age BMI_Age,0.2647106469785435
