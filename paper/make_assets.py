@@ -163,17 +163,35 @@ def fig_calibration(res, out):
     save(fig, out, "fig5_calibration")
 
 
-def fig_dca(res, out):
+def fig_dca(res, out, rob=None):
+    """Hold-out decision curves with (a) the original and (b) the recalibrated probabilities."""
     d = pd.read_csv(res / "holdout_decision_curve.csv")
     d = d[d.threshold <= 0.6]
-    fig, ax = plt.subplots(figsize=(HALF_W, 2.9))
-    ax.plot(d.threshold, d.treat_all, color=MUTED, lw=1, label="Treat all")
-    ax.axhline(0, color=INK2, lw=0.8, label="Treat none")
-    for name in ("rf_rfecv", "lr", "stacking_rfecv"):
-        ax.plot(d.threshold, d[name], color=SERIES[name], ls=STYLE[name], lw=1.6 if name == "stacking_rfecv" else 1.1,
-                label=LABEL[name])
-    ax.set(ylim=(-0.05, 0.4), xlabel="Threshold probability", ylabel="Net benefit")
-    ax.legend(loc="upper right")
+    rc = rob / "recal_decision_curve.csv" if rob is not None else None
+    two = rc is not None and rc.exists()
+    fig, axes = plt.subplots(1, 2 if two else 1, figsize=(FULL_W if two else HALF_W, 2.6 if two else 2.9), sharey=True,
+                             squeeze=False)
+    axes = axes[0]
+    panels = [(axes[0], d, ("rf_rfecv", "lr", "stacking_rfecv"), "{}", "(a) Original probabilities")]
+    if two:
+        r = pd.read_csv(rc)
+        r = r[r.threshold <= 0.6]
+        panels.append((axes[1], r, ("lr", "stacking_rfecv"), "{}_recalibrated", "(b) After logistic recalibration"))
+    for ax, data, names, col, title in panels:
+        ax.plot(data.threshold, data.treat_all, color=MUTED, lw=1, label="Treat all")
+        ax.axhline(0, color=INK2, lw=0.8, label="Treat none")
+        for name in names:
+            ax.plot(data.threshold, data[col.format(name)], color=SERIES[name], ls=STYLE[name],
+                    lw=1.6 if name == "stacking_rfecv" else 1.1, label=LABEL[name])
+        ax.set(ylim=(-0.05, 0.4), xlabel="Threshold probability")
+        if two:
+            ax.set_title(title, loc="left")
+        else:
+            ax.legend(loc="upper right")
+    axes[0].set_ylabel("Net benefit")
+    if two:
+        h, lab = axes[0].get_legend_handles_labels()
+        fig.legend(h, lab, loc="upper center", ncol=3, bbox_to_anchor=(0.5, -0.04), handlelength=2.4, columnspacing=1.5)
     save(fig, out, "fig6_dca")
 
 
@@ -375,17 +393,117 @@ def table_external(res, ext, out):
     (out / "tab_external.tex").write_text("\n".join(rows) + "\n\\bottomrule\n")
 
 
+# --------------------------------------------------------------- robustness
+def _rob(rob, name):
+    p = rob / name
+    return pd.read_csv(p) if p.exists() else None
+
+
+def table_robustness(rob_p, rob_n, out):
+    """Fully nested stacking, glucose ablation and alternative selectors, PIMA and NHANES side by side."""
+    def cells(df, key, col="variant", feat=True, diff="roc_auc_diff", p="roc_auc_p", auc="roc_auc_mean"):
+        if df is None or key not in set(df[col]):
+            return ["--", "--", "--"], ["", "", ""]
+        r = df[df[col] == key].iloc[0]
+        lo, hi = (r[auc.replace("_mean", "_lo")], r[auc.replace("_mean", "_hi")]) if auc.endswith("_mean") else \
+            (r[auc + "_lo"], r[auc + "_hi"])
+        return ([nfeat(r.n_features, feat), f"{r[auc]:.3f}", f"{signed(r[diff])} ({pfmt(r[p])})"],
+                ["", lohi(lo, hi), ""])
+
+    rows = []
+
+    def block(title):
+        rows.append(r"\multicolumn{7}{l}{\textit{" + title + r"}} \\")
+
+    def add(label, a, b):
+        rows.append(f"\\quad {label} & " + " & ".join(a[0] + b[0]) + r" \\")
+        rows.append(" & " + cirow(*(a[1] + b[1])))
+
+    block("Fully nested stacking (vs standard stacking + RFECV on the same folds)")
+    n_p, n_n = _rob(rob_p, "nested_summary.csv"), _rob(rob_n, "nested_summary.csv")
+    add("Stacking + RFECV, fully nested", cells(n_p, "stacking_rfecv_fully_nested"), cells(n_n, "stacking_rfecv_fully_nested"))
+    block("Glucose ablation (vs the same model with glucose)")
+    a_p, a_n = _rob(rob_p, "ablation_summary.csv"), _rob(rob_n, "ablation_summary.csv")
+    for key, label, sel in (("lr", "Logistic regression", False), ("stacking", "Stacking", False),
+                            ("stacking_rfecv", "Stacking + RFECV", True)):
+        add(label + " without glucose",
+            cells(a_p, key, feat=sel, auc="roc_auc_ablated"), cells(a_n, key, feat=sel, auc="roc_auc_ablated"))
+    block("Alternative feature selectors (vs logistic regression on all features)")
+    s_p, s_n = _rob(rob_p, "selection_summary_vs_lr.csv"), _rob(rob_n, "selection_summary_vs_lr.csv")
+    for key, label in (("lr+rfecv_1se", "LR + RFECV (1-SE rule)"), ("stacking+rfecv_1se", "Stacking + RFECV (1-SE rule)"),
+                       ("lr+stability_selection", "LR + stability selection"),
+                       ("stacking+stability_selection", "Stacking + stability selection")):
+        add(label, cells(s_p, key), cells(s_n, key))
+    (out / "tab_robustness.tex").write_text("\n".join(rows) + "\n\\bottomrule\n")
+
+
+def table_recal(rob_p, rob_n, out):
+    rows = []
+    for title, rob in (("PIMA hold-out ($n = 154$)", rob_p), ("NHANES hold-out ($n = 363$)", rob_n)):
+        r = _rob(rob, "recal_holdout.csv")
+        if r is None:
+            continue
+        rows.append(r"\multicolumn{8}{l}{\textit{" + title + r"}} \\")
+        for _, x in r[r.version != "intercept_only"].iterrows():
+            label = ("Stacking + RFECV" if x.model == "stacking_rfecv" else "Logistic regression") + \
+                (", recalibrated" if x.version == "recalibrated" else "")
+            useful = f"{x.useful_from:.2f}--{x.useful_to:.2f}"
+            rows.append(f"\\quad {label} & {x.brier:.3f} & {signed(x.cal_intercept)} & {x.cal_slope:.3f} & "
+                        f"{x['nb_0.1']:.3f} & {x['nb_0.2']:.3f} & {x['nb_0.3']:.3f} & {useful}" + r" \\")
+    (out / "tab_recal.tex").write_text("\n".join(rows) + "\n\\bottomrule\n")
+
+
+SELECTOR = {"rfecv_rf": "RFECV, RF-ranked (common)", "rfecv_lr": "RFECV, LR-ranked", "rfecv_1se": "RFECV, 1-SE rule",
+            "stability_selection": "Stability selection"}
+
+
+def table_supp_stability(rob_p, rob_n, out):
+    rows = []
+    for title, rob in (("PIMA (16 candidates)", rob_p), ("NHANES (13 candidates)", rob_n)):
+        s = _rob(rob, "stability_summary.csv")
+        if s is None:
+            continue
+        rows.append(r"\multicolumn{6}{l}{\textit{" + title + r"}} \\")
+        for key in SELECTOR:
+            if key not in set(s.selector):
+                continue
+            x = s[s.selector == key].iloc[0]
+            rows.append(f"\\quad {SELECTOR[key]} & {x.size_mean:.1f} ({x.size_min:.0f}--{x.size_max:.0f}) & "
+                        f"{x.nogueira:.2f} & {x.nogueira_repeat_min:.2f}--{x.nogueira_repeat_max:.2f} & "
+                        f"{x.jaccard_mean:.2f} & {x.n_always:.0f}" + r" \\")
+    (out / "supp_stability.tex").write_text("\n".join(rows) + "\n\\bottomrule\n")
+
+
+def table_supp_redundancy(rob_p, rob_n, out, cut=0.8):
+    rows = []
+    for title, rob in (("PIMA", rob_p), ("NHANES", rob_n)):
+        d = _rob(rob, "candidate_redundant_pairs.csv")
+        if d is None:
+            continue
+        d = d[d.abs_rho >= cut]
+        rows.append(r"\multicolumn{3}{l}{\textit{" + title + r"}} \\")
+        for _, x in d.iterrows():
+            tt = lambda v: r"\texttt{" + v.replace("_", r"\_") + "}"  # noqa: E731
+            rows.append(f"\\quad {tt(x.a)} & {tt(x.b)} & {x.rho:.2f}" + r" \\")
+    (out / "supp_redundancy.tex").write_text("\n".join(rows) + "\n\\bottomrule\n")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", type=Path, default=Path("results/revision"))
     ap.add_argument("--out", type=Path, default=Path("paper"))
     ap.add_argument("--external", type=Path, default=Path("results/external_nhanes"))
+    ap.add_argument("--robustness", type=Path, default=Path("results/robustness"))
     args = ap.parse_args()
     figs, tabs = args.out / "figures", args.out / "tables"
     figs.mkdir(parents=True, exist_ok=True)
     tabs.mkdir(parents=True, exist_ok=True)
-    for fn in (fig_cv_forest, fig_selection, fig_roc_pr, fig_calibration, fig_dca, fig_shap):
+    rob_p, rob_n = args.robustness / "pima", args.robustness / "nhanes"
+    for fn in (fig_cv_forest, fig_selection, fig_roc_pr, fig_calibration, fig_shap):
         fn(args.results, figs)
+    fig_dca(args.results, figs, rob_p)
+    for fn in (table_robustness, table_recal, table_supp_stability, table_supp_redundancy):
+        fn(rob_p, rob_n, tabs)
     for fn in (table_cv, table_holdout, table_thresholds, table_calibration):
         fn(args.results, tabs)
     for fn in (table_supp_cv, table_supp_holdout, table_supp_selection):

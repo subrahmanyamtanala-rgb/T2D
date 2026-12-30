@@ -1,5 +1,8 @@
 """Base learners, the RFECV selector and the stacking ensemble pipeline."""
 
+import numpy as np
+from sklearn.base import BaseEstimator, ClassifierMixin, clone
+
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.ensemble import (
     ExtraTreesClassifier,
@@ -156,3 +159,68 @@ def build_pipeline(classifier, use_rfecv=True, engineer_features=True, rfecv_kwa
 def selected_features(fitted_pipeline):
     """Names of the features reaching the classifier (those kept by RFECV, if present)."""
     return list(fitted_pipeline[:-1].get_feature_names_out())
+
+
+class NestedStackingRFECV(BaseEstimator, ClassifierMixin):
+    """Stacking + RFECV with preprocessing and feature selection refitted in every internal fold.
+
+    The standard pipeline (impute -> engineer -> scale -> RFECV -> StackingClassifier) fits
+    preprocessing and RFECV once on the whole training set; the stack's internal out-of-fold
+    predictions are then made on features chosen with those internal held-out rows. This
+    estimator removes that optimism: for each internal fold it fits imputation, feature
+    engineering, scaling and RFECV on the internal training rows only, fits the base learners
+    there and predicts the internal held-out rows. The meta-learner is trained on those
+    predictions; the deployed base learners are then refitted on all rows with a selector fitted
+    on all rows. Outer test data never enter any step.
+    """
+
+    def __init__(self, learner_names=None, cv_folds=5, imputer="median", rfecv_kwargs=None, random_state=42):
+        self.learner_names = learner_names
+        self.cv_folds = cv_folds
+        self.imputer = imputer
+        self.rfecv_kwargs = rfecv_kwargs
+        self.random_state = random_state
+
+    def _front(self):
+        kw = {"random_state": self.random_state, **(self.rfecv_kwargs or {})}
+        return Pipeline(
+            [
+                ("impute", build_imputer(self.imputer)),
+                ("engineer", ClinicalFeatureEngineer()),
+                ("scale", StandardScaler()),
+                ("rfecv", build_rfecv(**kw)),
+            ]
+        ).set_output(transform="pandas")
+
+    def _learners(self):
+        learners = base_learners(self.random_state)
+        names = self.learner_names or [n for n in ("lr", "svm", "knn", "rf", "et", "gb", "xgb", "lgbm") if n in learners]
+        return [(n, learners[n]) for n in names]
+
+    def fit(self, X, y):
+        y = np.asarray(y)
+        self.classes_ = np.unique(y)
+        names = [n for n, _ in self._learners()]
+        meta_X = np.zeros((len(y), len(names)))
+        self.inner_selected_ = []
+        cv = StratifiedKFold(self.cv_folds, shuffle=True, random_state=self.random_state)
+        for tr, te in cv.split(X, y):
+            front = self._front().fit(X.iloc[tr], y[tr])
+            Z_tr, Z_te = front.transform(X.iloc[tr]), front.transform(X.iloc[te])
+            self.inner_selected_.append(list(Z_tr.columns))
+            for j, (_, est) in enumerate(self._learners()):
+                meta_X[te, j] = clone(est).fit(Z_tr, y[tr]).predict_proba(Z_te)[:, 1]
+        self.meta_ = LogisticRegression(max_iter=2000, class_weight="balanced").fit(meta_X, y)
+        self.front_ = self._front().fit(X, y)
+        Z = self.front_.transform(X)
+        self.selected_features_ = list(Z.columns)
+        self.base_ = [clone(est).fit(Z, y) for _, est in self._learners()]
+        return self
+
+    def predict_proba(self, X):
+        Z = self.front_.transform(X)
+        meta_X = np.column_stack([m.predict_proba(Z)[:, 1] for m in self.base_])
+        return self.meta_.predict_proba(meta_X)
+
+    def predict(self, X):
+        return self.classes_[(self.predict_proba(X)[:, 1] >= 0.5).astype(int)]
